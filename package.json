@@ -1,6 +1,6 @@
 {
 	"name": "asciidoc-files",
-	"version": "1.2.3",
+	"version": "1.2.4",
 	"private": true,
 	"description": "Opens AsciiDoc files in the vault with a source editor and a rendered preview, with includes, an outline and HTML export.",
 	"main": "main.js",
@@ -37,7 +37,7 @@
 		"@wdio/mocha-framework": "^9.32.0",
 		"esbuild": "^0.28.2",
 		"eslint": "^9.39.5",
-		"eslint-plugin-obsidianmd": "^0.4.2",
+		"eslint-plugin-obsidianmd": "^0.6.0",
 		"globals": "^17.13.0",
 		"happy-dom": "^20.14.6",
 		"jiti": "^2.7.0",
