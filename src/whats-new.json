@@ -1,10 +1,9 @@
 {
 	"id": "asciidoc-files",
 	"name": "AsciiDoc Files",
-	"version": "1.2.7",
+	"version": "1.2.8",
 	"changes": [
-		"The Pro notice of AsciiDoc Files now says that one payment turns on Pro in every NoteMods plugin.",
-		"The AsciiDoc Files notice for a Pro feature now has a Sponsor on GitHub button."
+		"Hardened path resolution, outline parsing, and backlink scanning for Windows backslashes, UTF-8 BOM files, and clean plugin teardown."
 	],
 	"tip": "Hold Ctrl or Cmd as you click a cross reference to open its target in a new tab.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. AsciiDoc Files is one of over 100 small plugins that I make. Thank you for keeping your AsciiDoc files in Obsidian.",

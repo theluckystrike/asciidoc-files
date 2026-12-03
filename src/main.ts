@@ -65,6 +65,12 @@ export default class AsciidocFilesPlugin extends Plugin {
 
 	onunload(): void {
 		window.clearTimeout(this.linksTimer);
+		this.linksTimer = 0;
+		this.pendingAnchors.clear();
+		this.docCache.clear();
+		this.lastView = null;
+		this.settingTab = null;
+		this.pro = null;
 		bindPro(null);
 	}
 

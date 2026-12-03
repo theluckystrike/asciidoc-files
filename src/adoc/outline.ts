@@ -111,7 +111,8 @@ function scanAnchors(line: string, lineNo: number, out: Anchor[]): void {
 
 /** Sections, anchors and xrefs of a document. Content of verbatim and comment blocks is skipped. */
 export function extractOutline(source: string): Outline {
-	const lines = source.replace(/\r\n?/g, '\n').split('\n');
+	if (!source) return { sections: [], anchors: [], xrefs: [] };
+	const lines = source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
 	const out: Outline = { sections: [], anchors: [], xrefs: [] };
 	const seen = new Map<string, number>();
 	let block: BlockState = NO_BLOCK;

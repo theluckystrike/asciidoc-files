@@ -34,4 +34,11 @@ describe('AsciidocFilesPlugin', () => {
 		expect(r.text).toContain('includes are resolved with Pro');
 		expect(r.text).not.toContain('== Part');
 	});
+
+	it('clears state cleanly on onunload', () => {
+		const plugin = makePlugin();
+		plugin.onunload();
+		expect(plugin.pro).toBeNull();
+		expect(plugin.isPro()).toBe(false);
+	});
 });

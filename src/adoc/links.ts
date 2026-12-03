@@ -62,7 +62,7 @@ export function findBacklinks(target: string, docs: ReadonlyArray<{ path: string
 		for (const x of extractOutline(doc.text).xrefs) {
 			if (x.file !== null && xrefPath(doc.path, x.file) === target) out.push({ from: doc.path, line: x.line, kind: 'xref', raw: x.raw });
 		}
-		doc.text.split(/\r?\n/).forEach((line, i) => {
+		doc.text.replace(/^\uFEFF/, '').split(/\r\n?|\n/).forEach((line, i) => {
 			const m = inc.exec(line);
 			if (m && joinPath(dirOf(doc.path), m[1] ?? '') === target) out.push({ from: doc.path, line: i, kind: 'include', raw: m[1] ?? '' });
 		});

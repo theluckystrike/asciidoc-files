@@ -74,9 +74,12 @@ export class AsciidocView extends TextFileView {
 	async onClose(): Promise<void> {
 		++this.seq;
 		window.clearTimeout(this.timer);
+		this.timer = 0;
 		this.clearPreviewComponent();
 		this.editor?.destroy();
 		this.editor = null;
+		this.sourceAction = null;
+		this.splitAction = null;
 		await super.onClose();
 	}
 
@@ -105,6 +108,7 @@ export class AsciidocView extends TextFileView {
 	clear(): void {
 		++this.seq;
 		window.clearTimeout(this.timer);
+		this.timer = 0;
 		this.clearPreviewComponent();
 		this.data = '';
 		this.includes = [];

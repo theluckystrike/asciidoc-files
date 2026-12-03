@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { classifyHref, findBacklinks, resolveXrefs } from '../src/adoc/links';
+import { extractOutline } from '../src/adoc/outline';
 import { baseName, dirOf, extOf, isAdocPath, isUrl, joinPath, withExt } from '../src/adoc/paths';
 
 describe('paths', () => {
@@ -59,5 +60,15 @@ describe('xrefs and backlinks', () => {
 			['d/b.adoc', 0, 'xref'],
 			['d/b.adoc', 1, 'include'],
 		]);
+	});
+	it('handles Windows backslash paths and UTF-8 BOM in outline and backlinks', () => {
+		expect(dirOf('a\\b\\c.adoc')).toBe('a/b');
+		expect(baseName('a\\b\\c.adoc')).toBe('c.adoc');
+		expect(joinPath('a\\b', '..\\c\\d.adoc')).toBe('a/c/d.adoc');
+		const outline = extractOutline('\uFEFF= Doc Title\r\n\r\n== Section\r\n');
+		expect(outline.sections.map((s) => s.title)).toEqual(['Doc Title', 'Section']);
+		expect(extractOutline('').sections).toEqual([]);
+		const backlinks = findBacklinks('d/a.adoc', [{ path: 'd/b.adoc', text: '\uFEFFinclude::a.adoc[]\r\n' }]);
+		expect(backlinks.map((b) => [b.from, b.line, b.kind])).toEqual([['d/b.adoc', 0, 'include']]);
 	});
 });

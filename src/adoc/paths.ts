@@ -1,14 +1,21 @@
 // Vault path helpers (pure, no obsidian import). Vault paths use "/" and have no leading slash.
 
+/** Normalizes Windows backslashes to forward slashes. */
+function toPosix(path: string): string {
+	return path.replace(/\\/g, '/');
+}
+
 /** Folder of a vault path: "a/b/c.adoc" -> "a/b", "c.adoc" -> "". */
 export function dirOf(path: string): string {
-	const i = path.lastIndexOf('/');
-	return i < 0 ? '' : path.slice(0, i);
+	const p = toPosix(path);
+	const i = p.lastIndexOf('/');
+	return i < 0 ? '' : p.slice(0, i);
 }
 
 /** File name without the folder. */
 export function baseName(path: string): string {
-	return path.slice(path.lastIndexOf('/') + 1);
+	const p = toPosix(path);
+	return p.slice(p.lastIndexOf('/') + 1);
 }
 
 /** Extension in lower case without the dot, or "". */
@@ -31,8 +38,10 @@ export function withExt(path: string, ext: string): string {
  * A target that starts with "/" is relative to the vault root. Returns null when ".." leaves the vault.
  */
 export function joinPath(base: string, target: string): string | null {
-	const parts = target.startsWith('/') ? [] : base.split('/').filter(Boolean);
-	for (const part of target.split('/')) {
+	const b = toPosix(base);
+	const t = toPosix(target);
+	const parts = t.startsWith('/') ? [] : b.split('/').filter(Boolean);
+	for (const part of t.split('/')) {
 		if (part === '' || part === '.') continue;
 		if (part === '..') {
 			if (parts.length === 0) return null;
