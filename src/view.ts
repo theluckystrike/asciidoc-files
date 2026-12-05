@@ -130,8 +130,13 @@ export class AsciidocView extends TextFileView {
 		if (this.sourceAction) {
 			setIcon(this.sourceAction, this.mode === 'source' ? 'book-open' : 'code');
 			this.sourceAction.setAttribute('aria-label', this.mode === 'source' ? 'Show the preview' : 'Show the source');
+			this.sourceAction.setAttribute('aria-pressed', String(this.mode === 'source'));
 		}
-		this.splitAction?.toggleClass('is-active', this.mode === 'split');
+		if (this.splitAction) {
+			this.splitAction.toggleClass('is-active', this.mode === 'split');
+			this.splitAction.setAttribute('aria-label', this.mode === 'split' ? 'Close split view' : 'Show source and preview side by side');
+			this.splitAction.setAttribute('aria-pressed', String(this.mode === 'split'));
+		}
 	}
 
 	scheduleRender(): void {
@@ -183,6 +188,10 @@ export class AsciidocView extends TextFileView {
 		box.createEl('summary', { text: `${warnings.length} AsciiDoc ${warnings.length === 1 ? 'warning' : 'warnings'}` });
 		const list = box.createEl('ul');
 		for (const w of warnings.slice(0, 50)) list.createEl('li', { text: w });
+		if (warnings.length > 50) {
+			const extra = warnings.length - 50;
+			list.createEl('li', { text: `${extra} more ${extra === 1 ? 'warning' : 'warnings'} not shown.` });
+		}
 	}
 
 	/** Relative image paths point to vault files; the app serves them by resource URL. */
@@ -192,8 +201,13 @@ export class AsciidocView extends TextFileView {
 			if (!src || isUrl(src) || src.startsWith('data:')) return;
 			const target = joinPath(dirOf(path), safeDecode(src));
 			const file = target ? this.app.vault.getFileByPath(target) : null;
-			if (file) img.setAttribute('src', this.app.vault.getResourcePath(file));
-			else img.addClass('adoc-missing-image');
+			if (file) {
+				img.setAttribute('src', this.app.vault.getResourcePath(file));
+			} else {
+				img.addClass('adoc-missing-image');
+				img.setAttribute('title', `Missing image: ${src}`);
+				if (!img.getAttribute('alt')?.trim()) img.setAttribute('alt', `Missing image: ${src}`);
+			}
 		});
 	}
 
@@ -215,7 +229,7 @@ export class AsciidocView extends TextFileView {
 		const t = classifyHref(a.getAttribute('href'), this.file.path);
 		evt.preventDefault();
 		if (t.kind === 'anchor') this.scrollToId(t.fragment);
-		else if (t.kind === 'external') window.open(t.url, '_blank');
+		else if (t.kind === 'external') window.open(t.url, '_blank', 'noopener,noreferrer');
 		else if (t.kind === 'file') void this.plugin.openPath(t.path, t.fragment, Keymap.isModEvent(evt) !== false);
 	}
 

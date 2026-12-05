@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { App } from 'obsidian-test-mocks/obsidian';
+import { App, WorkspaceLeaf } from 'obsidian-test-mocks/obsidian';
 import AsciidocFilesPlugin from '../src/main';
+import { AsciidocView } from '../src/view';
 import { isPro, onProChange } from '../src/pro';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
 import manifest from '../manifest.json';
@@ -40,5 +41,33 @@ describe('AsciidocFilesPlugin', () => {
 		plugin.onunload();
 		expect(plugin.pro).toBeNull();
 		expect(plugin.isPro()).toBe(false);
+	});
+
+	it('updates toolbar aria-pressed states and annotates missing images and overflow warnings', async () => {
+		const plugin = makePlugin();
+		await plugin.loadSettings();
+		const leaf = WorkspaceLeaf.create2__(plugin.app as never);
+		const view = new AsciidocView(leaf as never, plugin);
+		await view.onOpen();
+		view.setMode('split');
+		const splitBtn = (view as unknown as { splitAction: HTMLElement | null }).splitAction;
+		expect(splitBtn?.getAttribute('aria-label')).toBe('Close split view');
+		expect(splitBtn?.getAttribute('aria-pressed')).toBe('true');
+
+		const frag = document.createDocumentFragment();
+		const img = document.createElement('img');
+		img.setAttribute('src', 'missing/diagram.png');
+		frag.append(img);
+		(view as unknown as { fixImages(f: DocumentFragment, p: string): void }).fixImages(frag, 'docs/guide.adoc');
+		expect(img.classList.contains('adoc-missing-image')).toBe(true);
+		expect(img.getAttribute('title')).toBe('Missing image: missing/diagram.png');
+		expect(img.getAttribute('alt')).toBe('Missing image: missing/diagram.png');
+
+		const warnings = Array.from({ length: 53 }, (_, i) => `warn ${i + 1}`);
+		(view as unknown as { showWarnings(w: string[]): void }).showWarnings(warnings);
+		const items = view.previewEl.querySelectorAll('.adoc-warnings li');
+		expect(items).toHaveLength(51);
+		expect(items[50]?.textContent).toBe('3 more warnings not shown.');
+		await view.onClose();
 	});
 });
