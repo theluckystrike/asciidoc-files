@@ -148,11 +148,11 @@ MIT. The bundled Asciidoctor.js 3.0.4, its Opal runtime and the Asciidoctor defa
 
 Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Chat](https://t.me/+k2MM-BIc7SQ5OWM0) on Telegram. It has a topic for these plugins. You can also open an issue here.
 
-## Thirty-second quickstart
+## 30-second workflow quickstart
 
-1. Open Obsidian Settings, select Community plugins, and enable Asciidoc Files.
-2. Open the Asciidoc Files settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
+1. Click any `.adoc` or `.asciidoc` file in the Obsidian file explorer (or run Create a new .adoc file from the command palette) to open it in the rendered preview.
+2. Use the tab header buttons or run Show source and preview side by side to edit highlighted AsciiDoc source next to a live Asciidoctor.js preview.
+3. Add `<<anchor>>` or `xref:other.adoc#section[]` links and `[mermaid]` blocks, then click any cross reference to jump straight to the target section.
 
 ## Free and Pro comparison
 
@@ -167,3 +167,7 @@ Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Ch
 - [Start monthly Pro ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team needs a custom docs workflow or vault integration, [NoteMods Custom](https://notemods.com/custom/) offers a $199 tweak, a $999 sprint, and a $9,999 same-day dedicated build. For ready-made upgrades across every NoteMods plugin, [NoteMods Pro](https://notemods.com/pro/) is $9/mo monthly or $29 lifetime.
