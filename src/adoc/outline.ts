@@ -157,3 +157,16 @@ export function xrefPath(fromPath: string, file: string): string | null {
 	const withExt = ext === '' ? `${decoded}.adoc` : ext === 'html' ? decoded.replace(/\.html$/i, '.adoc') : decoded;
 	return joinPath(dirOf(fromPath), withExt);
 }
+
+/** Formats document sections (level 1+) as a nested AsciiDoc bullet list of cross references. */
+export function formatOutlineAsToc(source: string): { text: string; count: number } {
+	const sections = extractOutline(source).sections.filter((s) => s.level > 0);
+	if (!sections.length) return { text: '', count: 0 };
+	const minLevel = Math.min(...sections.map((s) => s.level));
+	const lines = sections.map((s) => {
+		const depth = Math.min(5, Math.max(1, s.level - minLevel + 1));
+		const label = s.title.replace(/>>/g, '\\>>');
+		return `${'*'.repeat(depth)} <<${s.id},${label}>>`;
+	});
+	return { text: lines.join('\n'), count: sections.length };
+}

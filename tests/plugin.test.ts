@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { App, WorkspaceLeaf } from 'obsidian-test-mocks/obsidian';
 import AsciidocFilesPlugin from '../src/main';
 import { LinksView } from '../src/links-view';
@@ -116,5 +116,20 @@ describe('AsciidocFilesPlugin', () => {
 
 		await linksView.onClose();
 		expect(linksView.contentEl.childElementCount).toBe(0);
+	});
+
+	it('copies the document outline as AsciiDoc cross references to the clipboard', async () => {
+		const plugin = makePlugin();
+		await plugin.loadSettings();
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+		const emptyView = { data: '= Title Only\n\nNo sections.', expanded: '' } as unknown as AsciidocView;
+		expect(await plugin.copyToc(emptyView)).toBe(0);
+		expect(writeText).not.toHaveBeenCalled();
+
+		const view = { data: '= Guide\n\n== Install\n=== Linux\n', expanded: '' } as unknown as AsciidocView;
+		expect(await plugin.copyToc(view)).toBe(2);
+		expect(writeText).toHaveBeenCalledWith('* <<_install,Install>>\n** <<_linux,Linux>>');
 	});
 });

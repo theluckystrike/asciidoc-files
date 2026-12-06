@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractOutline, plainTitle, sectionId, splitXrefTarget, xrefPath } from '../src/adoc/outline';
+import { extractOutline, formatOutlineAsToc, plainTitle, sectionId, splitXrefTarget, xrefPath } from '../src/adoc/outline';
 
 describe('section ids (Asciidoctor defaults)', () => {
 	it.each([
@@ -88,5 +88,44 @@ describe('leveloffset in the outline', () => {
 			['Deep', 3],
 			['Back', 1],
 		]);
+	});
+});
+
+describe('formatOutlineAsToc', () => {
+	it('returns empty output when there are no level 1+ sections', () => {
+		expect(formatOutlineAsToc('')).toEqual({ text: '', count: 0 });
+		expect(formatOutlineAsToc('= Only Title\n\nBody text.')).toEqual({ text: '', count: 0 });
+	});
+
+	it('formats nested sections as AsciiDoc xref bullets skipping the document title', () => {
+		const src = [
+			'= Guide',
+			'',
+			'[[intro]]',
+			'== Introduction',
+			'=== Setup',
+			'==== Details',
+			'== Usage',
+		].join('\n');
+		expect(formatOutlineAsToc(src)).toEqual({
+			count: 4,
+			text: [
+				'* <<intro,Introduction>>',
+				'** <<_setup,Setup>>',
+				'*** <<_details,Details>>',
+				'* <<_usage,Usage>>',
+			].join('\n'),
+		});
+	});
+
+	it('normalizes starting depth when top section starts below level 1 and escapes closing angle pairs', () => {
+		const src = '=== First >> Step\n==== Sub\n';
+		expect(formatOutlineAsToc(src)).toEqual({
+			count: 2,
+			text: [
+				'* <<_first_step,First \\>> Step>>',
+				'** <<_sub,Sub>>',
+			].join('\n'),
+		});
 	});
 });

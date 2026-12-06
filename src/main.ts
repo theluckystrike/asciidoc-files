@@ -4,6 +4,7 @@ import { createGitHubSponsors, guardSponsorsPro } from './license/github-obsidia
 import ASCIIDOCTOR_CSS from '../node_modules/@asciidoctor/core/dist/css/asciidoctor.css';
 import { exportPath, isOwnExport, standalonePage } from './adoc/export';
 import { expandIncludes, expandWithReader, type ExpandResult } from './adoc/includes';
+import { formatOutlineAsToc } from './adoc/outline';
 import { ADOC_EXTENSIONS, extOf, isAdocPath, withExt } from './adoc/paths';
 import { sanitizeHtml } from './adoc/sanitize';
 import { LINKS_VIEW_TYPE, LinksView } from './links-view';
@@ -90,6 +91,7 @@ export default class AsciidocFilesPlugin extends Plugin {
 		this.addCommand({ id: 'new-file', name: 'Create a new .adoc file', callback: () => void this.createFile(this.app.workspace.getActiveFile()?.parent ?? null) });
 		this.addViewCommand('toggle-source', 'Switch between source and preview', (v) => v.setMode(v.mode === 'source' ? 'preview' : 'source'));
 		this.addViewCommand('toggle-split', 'Show source and preview side by side', (v) => v.setMode(v.mode === 'split' ? 'preview' : 'split'));
+		this.addViewCommand('copy-toc', 'Copy outline as cross references', (v) => void this.copyToc(v));
 		this.addCommand({ id: 'open-links', name: 'Open the outline and links panel', callback: guardSponsorsPro(pro, () => void this.openLinksPanel()) });
 		this.addViewCommand('export-html', 'Export the current file to HTML', (v) => guardSponsorsPro(pro, () => void this.exportHtml(v))());
 		this.addViewCommand('copy-html', 'Copy the current file as HTML', (v) => guardSponsorsPro(pro, () => void this.copyHtml(v))());
@@ -289,5 +291,17 @@ export default class AsciidocFilesPlugin extends Plugin {
 		if (!body) return;
 		await navigator.clipboard.writeText(body.html);
 		new Notice('HTML copied.');
+	}
+
+	async copyToc(view: AsciidocView): Promise<number> {
+		const source = view.expanded || view.data;
+		const toc = formatOutlineAsToc(source);
+		if (!toc.count) {
+			new Notice('No sections found in this document.');
+			return 0;
+		}
+		await navigator.clipboard.writeText(toc.text);
+		new Notice(`Copied ${toc.count} section ${toc.count === 1 ? 'link' : 'links'}.`);
+		return toc.count;
 	}
 }

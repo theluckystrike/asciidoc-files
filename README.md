@@ -78,7 +78,8 @@ Only one plugin can open a file type. Turn off any other AsciiDoc plugin first. 
 
 1. Open any `.adoc` or `.asciidoc` file, or run "Create a new .adoc file". The folder menu of the file explorer also has "New .adoc file".
 2. Switch modes with the tab header buttons, or with "Switch between source and preview" and "Show source and preview side by side".
-3. For Pro, sponsor on GitHub, then open the settings and select "Sign in with GitHub".
+3. Run "Copy outline as cross references" from the command palette to copy a nested AsciiDoc bullet list of `<<id,title>>` links for the active document.
+4. For Pro, sponsor on GitHub, then open the settings and select "Sign in with GitHub".
 
 ## Settings
 
