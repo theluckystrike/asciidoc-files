@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { App, WorkspaceLeaf } from 'obsidian-test-mocks/obsidian';
 import AsciidocFilesPlugin from '../src/main';
+import { LinksView } from '../src/links-view';
 import { AsciidocView } from '../src/view';
 import { isPro, onProChange } from '../src/pro';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
@@ -65,9 +66,55 @@ describe('AsciidocFilesPlugin', () => {
 
 		const warnings = Array.from({ length: 53 }, (_, i) => `warn ${i + 1}`);
 		(view as unknown as { showWarnings(w: string[]): void }).showWarnings(warnings);
+		const warningsBox = view.previewEl.querySelector('.adoc-warnings');
+		expect(warningsBox?.getAttribute('role')).toBe('status');
+		expect(warningsBox?.getAttribute('aria-live')).toBe('polite');
 		const items = view.previewEl.querySelectorAll('.adoc-warnings li');
 		expect(items).toHaveLength(51);
 		expect(items[50]?.textContent).toBe('3 more warnings not shown.');
 		await view.onClose();
+	});
+
+	it('updates source and preview region aria-hidden states per mode and ignores empty anchors', async () => {
+		const plugin = makePlugin();
+		await plugin.loadSettings();
+		const leaf = WorkspaceLeaf.create2__(plugin.app as never);
+		const view = new AsciidocView(leaf as never, plugin);
+		await view.onOpen();
+
+		expect(view.sourceEl.getAttribute('role')).toBe('region');
+		expect(view.sourceEl.getAttribute('aria-label')).toBe('AsciiDoc source');
+		expect(view.previewEl.getAttribute('role')).toBe('region');
+		expect(view.previewEl.getAttribute('aria-label')).toBe('AsciiDoc preview');
+
+		view.setMode('preview');
+		expect(view.sourceEl.getAttribute('aria-hidden')).toBe('true');
+		expect(view.previewEl.getAttribute('aria-hidden')).toBe('false');
+
+		view.setMode('source');
+		expect(view.sourceEl.getAttribute('aria-hidden')).toBe('false');
+		expect(view.previewEl.getAttribute('aria-hidden')).toBe('true');
+
+		view.setMode('split');
+		expect(view.sourceEl.getAttribute('aria-hidden')).toBe('false');
+		expect(view.previewEl.getAttribute('aria-hidden')).toBe('false');
+
+		expect(() => view.scrollToId('')).not.toThrow();
+		await view.onClose();
+	});
+
+	it('renders accessible live status in LinksView and clears DOM cleanly on close', async () => {
+		const plugin = makePlugin();
+		await plugin.loadSettings();
+		const leaf = WorkspaceLeaf.create2__(plugin.app as never);
+		const linksView = new LinksView(leaf as never, plugin);
+		await linksView.onOpen();
+
+		const locked = linksView.contentEl.querySelector('.adoc-links-locked');
+		expect(locked?.getAttribute('role')).toBe('status');
+		expect(locked?.getAttribute('aria-live')).toBe('polite');
+
+		await linksView.onClose();
+		expect(linksView.contentEl.childElementCount).toBe(0);
 	});
 });

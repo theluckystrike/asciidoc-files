@@ -34,31 +34,53 @@ export class LinksView extends ItemView {
 		await this.refresh();
 	}
 
+	async onClose(): Promise<void> {
+		++this.seq;
+		this.contentEl.empty();
+		await super.onClose();
+	}
+
 	/** Draws the panel for the AsciiDoc tab the plugin last saw active. */
 	async refresh(): Promise<void> {
 		const seq = ++this.seq;
 		const view = this.plugin.lastAdocView();
 		const el = createDiv();
 		if (!isPro()) this.drawLocked(el);
-		else if (!view?.file) el.createEl('p', { cls: 'adoc-links-empty', text: 'Open an .adoc file to see its outline and links.' });
-		else await this.draw(el, view);
+		else if (!view?.file) {
+			el.createEl('p', {
+				cls: 'adoc-links-empty',
+				text: 'Open an .adoc file to see its outline and links.',
+				attr: { role: 'status', 'aria-live': 'polite' },
+			});
+		} else await this.draw(el, view);
 		if (seq !== this.seq) return;
 		this.contentEl.empty();
 		this.contentEl.append(el);
 	}
 
 	private drawLocked(el: HTMLElement): void {
-		el.createEl('p', { cls: 'adoc-links-locked', text: 'The outline and links panel is part of pro. Sponsor on GitHub, then sign in under the plugin settings.' });
+		el.createEl('p', {
+			cls: 'adoc-links-locked',
+			text: 'The outline and links panel is part of pro. Sponsor on GitHub, then sign in under the plugin settings.',
+			attr: { role: 'status', 'aria-live': 'polite' },
+		});
 	}
 
 	private section(el: HTMLElement, title: string, count: number): HTMLElement {
 		el.createEl('h4', { cls: 'adoc-links-heading', text: `${title} (${count})` });
-		return el.createEl('ul', { cls: 'adoc-links-list' });
+		return el.createEl('ul', {
+			cls: 'adoc-links-list',
+			attr: { 'aria-label': `${title} (${count})` },
+		});
 	}
 
 	private item(list: HTMLElement, text: string, sub: string, onClick: () => void, cls = ''): void {
 		const li = list.createEl('li', { cls: `adoc-links-item ${cls}`.trim() });
-		const link = li.createEl('a', { text, href: '#' });
+		const link = li.createEl('a', {
+			text,
+			href: '#',
+			attr: sub ? { 'aria-label': `${text} (${sub})` } : undefined,
+		});
 		if (sub) li.createSpan({ cls: 'adoc-links-sub', text: sub });
 		link.addEventListener('click', (evt) => {
 			evt.preventDefault();

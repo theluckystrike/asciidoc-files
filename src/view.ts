@@ -46,8 +46,14 @@ export class AsciidocView extends TextFileView {
 		this.plugin = plugin;
 		this.mode = plugin.settings.mode;
 		this.contentEl.addClass('adoc-view');
-		this.sourceEl = this.contentEl.createDiv({ cls: 'adoc-source' });
-		this.previewEl = this.contentEl.createDiv({ cls: 'adoc-preview markdown-rendered' });
+		this.sourceEl = this.contentEl.createDiv({
+			cls: 'adoc-source',
+			attr: { role: 'region', 'aria-label': 'AsciiDoc source' },
+		});
+		this.previewEl = this.contentEl.createDiv({
+			cls: 'adoc-preview markdown-rendered',
+			attr: { role: 'region', 'aria-label': 'AsciiDoc preview' },
+		});
 		this.editor = createEditor(this.sourceEl, this.onEdit);
 		this.registerDomEvent(this.previewEl, 'click', (evt) => this.onPreviewClick(evt));
 	}
@@ -127,6 +133,8 @@ export class AsciidocView extends TextFileView {
 		this.contentEl.toggleClass('is-source', this.mode === 'source');
 		this.contentEl.toggleClass('is-preview', this.mode === 'preview');
 		this.contentEl.toggleClass('is-split', this.mode === 'split');
+		this.sourceEl.setAttribute('aria-hidden', String(this.mode === 'preview'));
+		this.previewEl.setAttribute('aria-hidden', String(this.mode === 'source'));
 		if (this.sourceAction) {
 			setIcon(this.sourceAction, this.mode === 'source' ? 'book-open' : 'code');
 			this.sourceAction.setAttribute('aria-label', this.mode === 'source' ? 'Show the preview' : 'Show the source');
@@ -157,7 +165,13 @@ export class AsciidocView extends TextFileView {
 			frag = sanitizeHTMLToDom(out.html);
 			warnings = out.warnings;
 		} catch (e) {
-			frag = createFragment((f) => f.createEl('p', { cls: 'adoc-error', text: `The preview failed: ${e instanceof Error ? e.message : String(e)}` }));
+			frag = createFragment((f) =>
+				f.createEl('p', {
+					cls: 'adoc-error',
+					text: `The preview failed: ${e instanceof Error ? e.message : String(e)}`,
+					attr: { role: 'alert' },
+				})
+			);
 		}
 		if (seq !== this.seq) return;
 		this.clearPreviewComponent();
@@ -184,7 +198,10 @@ export class AsciidocView extends TextFileView {
 	}
 
 	private showWarnings(warnings: string[]): void {
-		const box = this.previewEl.createEl('details', { cls: 'adoc-warnings' });
+		const box = this.previewEl.createEl('details', {
+			cls: 'adoc-warnings',
+			attr: { role: 'status', 'aria-live': 'polite' },
+		});
 		box.createEl('summary', { text: `${warnings.length} AsciiDoc ${warnings.length === 1 ? 'warning' : 'warnings'}` });
 		const list = box.createEl('ul');
 		for (const w of warnings.slice(0, 50)) list.createEl('li', { text: w });
@@ -235,6 +252,7 @@ export class AsciidocView extends TextFileView {
 
 	/** Shows an anchor: scrolls the preview to it, and in source mode moves the cursor to its line. */
 	scrollToId(id: string): void {
+		if (!id) return;
 		if (this.mode === 'source') {
 			const anchor = extractOutline(this.data).anchors.find((a) => a.id === id);
 			if (anchor && this.editor) revealLine(this.editor, anchor.line);

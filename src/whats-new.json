@@ -1,9 +1,9 @@
 {
 	"id": "asciidoc-files",
 	"name": "AsciiDoc Files",
-	"version": "1.2.11",
+	"version": "1.2.12",
 	"changes": [
-		"Mode toggle buttons now expose aria-pressed state, missing preview images show descriptive alt and title fallbacks, and warning lists report omitted counts past 50."
+		"Source and preview panes now expose region labels and aria-hidden states per mode, warnings and links panel notices use live regions, and closing the outline panel cancels pending refreshes cleanly."
 	],
 	"tip": "Hold Ctrl or Cmd as you click a cross reference to open its target in a new tab.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. AsciiDoc Files is one of over 100 small plugins that I make. Thank you for keeping your AsciiDoc files in Obsidian.",
